@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Theft Auto Trivia</title>
+    <link href="https://fonts.cdnfonts.com/css/pricedown" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Grand Theft Auto Trivia</h1>
+        <p>Test your knowledge across Liberty City, San Andreas, and Leonida</p>
+    </header>
+
+    <main>
+        <!-- Quiz Section -->
+        <section id="quiz-section" class="card">
+            <div class="quiz-header">
+                <span id="progress-text">Question 1 of 10</span>
+                <span id="score-tracker">Score: 0</span>
+            </div>
+
+            <img id="question-image" src="images/placeholder.jpg" alt="GTA Trivia Scene">
+            <h2 id="question-text">Question loads here...</h2>
+
+            <form id="answer-form">
+                <div id="options-container">
+                    <!-- Radio buttons or answer buttons injected via JS -->
+                </div>
+                <p id="quiz-feedback" class="feedback"></p>
+                <button type="submit" id="submit-answer-btn">Submit Answer</button>
+            </form>
+        </section>
+
+        <!-- Results Section (Hidden until 10 questions are answered) -->
+        <section id="results-section" class="card hidden">
+            <h2>Mission Passed!</h2>
+            <p id="final-score-text">You scored 0 out of 10.</p>
+            <button type="button" id="play-again-btn">Play Again</button>
+        </section>
+
+        <!-- Add Custom Question Section -->
+        <section id="add-question-section" class="card">
+            <h2>Add a Trivia Question</h2>
+            <form id="add-question-form" novalidate>
+                <div class="form-group">
+                    <label for="new-question">Question:</label>
+                    <input type="text" id="new-question" required>
+                    <span class="error-msg"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="option-a">Option A:</label>
+                    <input type="text" id="option-a" required>
+                    <span class="error-msg"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="option-b">Option B:</label>
+                    <input type="text" id="option-b" required>
+                    <span class="error-msg"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="option-c">Option C:</label>
+                    <input type="text" id="option-c" required>
+                    <span class="error-msg"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="option-d">Option D:</label>
+                    <input type="text" id="option-d" required>
+                    <span class="error-msg"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="correct-answer">Correct Answer:</label>
+                    <select id="correct-answer" required>
+                        <option value="">-- Select Correct Option --</option>
+                        <option value="0">Option A</option>
+                        <option value="1">Option B</option>
+                        <option value="2">Option C</option>
+                        <option value="3">Option D</option>
+                    </select>
+                    <span class="error-msg"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="image-url">Image Path or URL (optional):</label>
+                    <input type="text" id="image-url" placeholder="images/vice-city.jpg">
+                </div>
+
+                <p id="form-status" class="feedback"></p>
+                <button type="submit" id="save-question-btn">Save to Pool</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
