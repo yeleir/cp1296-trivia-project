@@ -27,3 +27,19 @@ function displayQuestion(question) {
 }
 
 displayQuestion(questions[0]);
+
+const answerForm = document.querySelector("#answer-form");
+const quizFeedback = document.querySelector("#quiz-feedback");
+
+answerForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const selectedAnswer = answerForm.querySelector('input[name="answer"]:checked');
+
+    if (selectedAnswer === null) {
+        quizFeedback.textContent = "Choose an answer first.";
+        return;
+    }
+
+    quizFeedback.textContent = "";
+});
