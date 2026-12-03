@@ -79,11 +79,6 @@ const setupCustomQuestionForm = () => {
             return;
         }
 
-        if (currentIndex >= questions.length) {
-            formStatus.textContent = "Reload the quiz before adding another question.";
-            return;
-        }
-
         const newQuestion = {
             question: getElement("#new-question").value.trim(),
             options: [
@@ -96,9 +91,23 @@ const setupCustomQuestionForm = () => {
             image: getElement("#image-url").value.trim()
         };
 
-        questions.push(newQuestion);
+        try {
+            const savedQuestions = loadCustomQuestions();
+            savedQuestions.push(newQuestion);
+            localStorage.setItem(customQuestionsKey, JSON.stringify(savedQuestions));
+        } catch {
+            formStatus.textContent = "The question could not be saved in this browser.";
+            return;
+        }
+
+        if (currentIndex < questions.length) {
+            questions.push(newQuestion);
+            formStatus.textContent = "Question saved to the pool.";
+        } else {
+            formStatus.textContent = "Question saved. Reload the page to play it.";
+        }
+
         addQuestionForm.reset();
-        formStatus.textContent = "Question added to this quiz.";
     });
 };
 
