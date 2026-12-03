@@ -3,19 +3,91 @@
 const questions = [
     {
         question: "What State is Grand Theft Auto's Vice City based off?",
-        options: ["Florida", "Ohio", "California", "Las Vegas"],
+        options: ["Florida", "Ohio", "California", "Nevada"],
         correctAnswer: 0,
         image: "images/placeholder.jpg"
     },
     {
         question: "What State is Grand Theft Auto's San Andreas based off?",
-        options: ["Florida", "Ohio", "California", "Las Vegas"],
+        options: ["Florida", "Ohio", "California", "Texas"],
         correctAnswer: 2,
         image: "images/placeholder.jpg"
     },
     {
         question: "What State is Grand Theft Auto VI based off?",
-        options: ["Florida", "Ohio", "California", "Las Vegas"],
+        options: ["Florida", "New York", "California", "Georgia"],
+        correctAnswer: 0,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "Who is the main protagonist of Grand Theft Auto: Vice City?",
+        options: ["Carl Johnson", "Tommy Vercetti", "Niko Bellic", "Claude"],
+        correctAnswer: 1,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "What is the name of the street gang Carl Johnson belongs to in GTA: San Andreas?",
+        options: ["Ballas", "Los Santos Vagos", "Grove Street Families", "Varrios Los Aztecas"],
+        correctAnswer: 2,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "Which city is Grand Theft Auto IV primarily set in?",
+        options: ["Vice City", "Los Santos", "Liberty City", "Las Venturas"],
+        correctAnswer: 2,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "How many playable protagonists are featured in Grand Theft Auto V's story mode?",
+        options: ["One", "Two", "Three", "Four"],
+        correctAnswer: 2,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "Which GTA V protagonist previously worked as a bank robber with Michael Townley in North Yankton?",
+        options: ["Franklin Clinton", "Trevor Philips", "Lamar Davis", "Lester Crest"],
+        correctAnswer: 1,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "What is the name of Niko Bellic's cousin who convinces him to move to Liberty City in GTA IV?",
+        options: ["Roman Bellic", "Vlad Glebov", "Brucie Kibbutz", "Dimitri Rascalov"],
+        correctAnswer: 0,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "Which real-world city is Las Venturas in GTA: San Andreas modeled after?",
+        options: ["Los Angeles", "San Francisco", "Las Vegas", "Miami"],
+        correctAnswer: 2,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "What is the name of the corrupt LSPD officer who frames CJ in GTA: San Andreas?",
+        options: ["Officer Frank Tenpenny", "Officer Eddie Pulaski", "Officer Jimmy Hernandez", "Detective Ray Machowski"],
+        correctAnswer: 0,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "Which Grand Theft Auto game was the first in the series to use a 3D third-person perspective?",
+        options: ["Grand Theft Auto 2", "Grand Theft Auto III", "Grand Theft Auto: Vice City", "Grand Theft Auto: London 1969"],
+        correctAnswer: 1,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "What is the name of the desert county surrounding Sandy Shores in Grand Theft Auto V?",
+        options: ["Red County", "Bone County", "Blaine County", "Flint County"],
+        correctAnswer: 2,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "In Grand Theft Auto: Vice City, what is the name of the nightclub Tommy Vercetti buys?",
+        options: ["The Malibu Club", "Maisonette 9", "Bahama Mamas", "The Diamond"],
+        correctAnswer: 0,
+        image: "images/placeholder.jpg"
+    },
+    {
+        question: "Which studio develops the Grand Theft Auto series?",
+        options: ["Rockstar North", "Naughty Dog", "Ubisoft Montreal", "Bethesda Game Studios"],
         correctAnswer: 0,
         image: "images/placeholder.jpg"
     }
@@ -35,8 +107,7 @@ const displayQuestion = () => {
         questionImage.src = currentQuestion.image;
     }
 
-    getElement("#progress-text").textContent = `Question ${currentIndex + 1} of 10`;
-
+    getElement("#progress-text").textContent = `Question ${currentIndex + 1} of ${questions.length}`;
 
     const optionsContainer = getElement("#options-container");
     optionsContainer.textContent = "";
@@ -52,6 +123,21 @@ const displayQuestion = () => {
         label.append(radio, currentQuestion.options[i]);
 
         optionsContainer.appendChild(label);
+    }
+};
+
+const customQuestionsKey = "gtaTriviaCustomQuestions";
+
+const loadCustomQuestions = () => {
+    try {
+        const stored = localStorage.getItem(customQuestionsKey);
+        if (!stored) {
+            return [];
+        }
+        const parsed = JSON.parse(stored);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
     }
 };
 
@@ -102,6 +188,7 @@ const setupCustomQuestionForm = () => {
 
         if (currentIndex < questions.length) {
             questions.push(newQuestion);
+            getElement("#progress-text").textContent = `Question ${currentIndex + 1} of ${questions.length}`;
             formStatus.textContent = "Question saved to the pool.";
         } else {
             formStatus.textContent = "Question saved. Reload the page to play it.";
@@ -112,6 +199,7 @@ const setupCustomQuestionForm = () => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+    questions.push(...loadCustomQuestions());
     setupCustomQuestionForm();
     displayQuestion();
 
@@ -120,6 +208,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     answerForm.addEventListener("submit", event => {
         event.preventDefault();
+
+        if (currentIndex >= questions.length) {
+            return;
+        }
 
         const selectedAnswer = answerForm.querySelector('input[name="answer"]:checked');
 
