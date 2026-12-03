@@ -28,6 +28,13 @@ let score = 0;
 const displayQuestion = () => {
     const currentQuestion = questions[currentIndex];
     getElement("#question-text").textContent = currentQuestion.question;
+
+    const questionImage = getElement("#question-image");
+    questionImage.hidden = currentQuestion.image === "";
+    if (!questionImage.hidden) {
+        questionImage.src = currentQuestion.image;
+    }
+
     getElement("#progress-text").textContent = `Question ${currentIndex + 1} of 10`;
 
 
@@ -48,7 +55,55 @@ const displayQuestion = () => {
     }
 };
 
+const setupCustomQuestionForm = () => {
+    const addQuestionForm = getElement("#add-question-form");
+    const formStatus = getElement("#form-status");
+    const requiredFields = addQuestionForm.querySelectorAll("[required]");
+
+    addQuestionForm.addEventListener("submit", event => {
+        event.preventDefault();
+        formStatus.textContent = "";
+        let isValid = true;
+
+        for (const field of requiredFields) {
+            const error = field.parentElement.querySelector(".error-msg");
+            error.textContent = "";
+
+            if (field.value.trim() === "") {
+                error.textContent = "This field is required.";
+                isValid = false;
+            }
+        }
+
+        if (!isValid) {
+            return;
+        }
+
+        if (currentIndex >= questions.length) {
+            formStatus.textContent = "Reload the quiz before adding another question.";
+            return;
+        }
+
+        const newQuestion = {
+            question: getElement("#new-question").value.trim(),
+            options: [
+                getElement("#option-a").value.trim(),
+                getElement("#option-b").value.trim(),
+                getElement("#option-c").value.trim(),
+                getElement("#option-d").value.trim()
+            ],
+            correctAnswer: Number(getElement("#correct-answer").value),
+            image: getElement("#image-url").value.trim()
+        };
+
+        questions.push(newQuestion);
+        addQuestionForm.reset();
+        formStatus.textContent = "Question added to this quiz.";
+    });
+};
+
 document.addEventListener("DOMContentLoaded", () => {
+    setupCustomQuestionForm();
     displayQuestion();
 
     const answerForm = getElement("#answer-form");
