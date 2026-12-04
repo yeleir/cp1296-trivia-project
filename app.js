@@ -94,8 +94,69 @@ const baseQuestions = [
 ];
 
 const getElement = selector => document.querySelector(selector);
+const customQuestionsKey = "gtaTriviaCustomQuestions";
+const roundLength = 10;
+
+let questions = [];
 let currentIndex = 0;
 let score = 0;
+
+const pickRandomQuestions = (list, count) => {
+    const remaining = [...list];
+    const selected = [];
+
+    while (selected.length < count && remaining.length > 0) {
+        const randomIndex = Math.floor(Math.random() * remaining.length);
+        const picked = remaining.splice(randomIndex, 1)[0];
+        selected.push(picked);
+    }
+
+    return selected;
+};
+
+const loadCustomQuestions = () => {
+    try {
+        const stored = localStorage.getItem(customQuestionsKey);
+        if (!stored) {
+            return [];
+        }
+        const parsed = JSON.parse(stored);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+};
+
+const ensurePlayAgainButton = () => {
+    let playAgainBtn = getElement("#play-again-btn");
+    if (!playAgainBtn) {
+        playAgainBtn = document.createElement("button");
+        playAgainBtn.type = "button";
+        playAgainBtn.id = "play-again-btn";
+        playAgainBtn.textContent = "Play Again";
+        playAgainBtn.addEventListener("click", () => {
+            startRound();
+        });
+        getElement("#quiz-feedback").insertAdjacentElement("afterend", playAgainBtn);
+    }
+    playAgainBtn.hidden = false;
+};
+
+const startRound = () => {
+    const fullPool = [...baseQuestions, ...loadCustomQuestions()];
+    questions = pickRandomQuestions(fullPool, roundLength);
+    currentIndex = 0;
+    score = 0;
+    getElement("#score-tracker").textContent = "Score: 0";
+    getElement("#quiz-feedback").textContent = "";
+
+    const playAgainBtn = getElement("#play-again-btn");
+    if (playAgainBtn) {
+        playAgainBtn.hidden = true;
+    }
+
+    displayQuestion();
+};
 
 const displayQuestion = () => {
     const currentQuestion = questions[currentIndex];
@@ -105,6 +166,7 @@ const displayQuestion = () => {
     questionImage.hidden = currentQuestion.image === "";
     if (!questionImage.hidden) {
         questionImage.src = currentQuestion.image;
+        questionImage.alt = currentQuestion.question;
     }
 
     getElement("#progress-text").textContent = `Question ${currentIndex + 1} of ${questions.length}`;
@@ -123,21 +185,6 @@ const displayQuestion = () => {
         label.append(radio, currentQuestion.options[i]);
 
         optionsContainer.appendChild(label);
-    }
-};
-
-const customQuestionsKey = "gtaTriviaCustomQuestions";
-
-const loadCustomQuestions = () => {
-    try {
-        const stored = localStorage.getItem(customQuestionsKey);
-        if (!stored) {
-            return [];
-        }
-        const parsed = JSON.parse(stored);
-        return Array.isArray(parsed) ? parsed : [];
-    } catch {
-        return [];
     }
 };
 
@@ -186,22 +233,14 @@ const setupCustomQuestionForm = () => {
             return;
         }
 
-        if (currentIndex < questions.length) {
-            questions.push(newQuestion);
-            getElement("#progress-text").textContent = `Question ${currentIndex + 1} of ${questions.length}`;
-            formStatus.textContent = "Question saved to the pool.";
-        } else {
-            formStatus.textContent = "Question saved. Reload the page to play it.";
-        }
-
+        formStatus.textContent = "Question saved! Reload or start a new round to see it in the random pool.";
         addQuestionForm.reset();
     });
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-    questions.push(...loadCustomQuestions());
     setupCustomQuestionForm();
-    displayQuestion();
+    startRound();
 
     const answerForm = getElement("#answer-form");
     const quizFeedback = getElement("#quiz-feedback");
@@ -235,6 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
             displayQuestion();
         } else {
             quizFeedback.textContent = `Quiz over! Final score: ${score} of ${questions.length}`;
+            ensurePlayAgainButton();
         }
     });
 });
