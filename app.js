@@ -127,21 +127,6 @@ const loadCustomQuestions = () => {
     }
 };
 
-const ensurePlayAgainButton = () => {
-    let playAgainBtn = getElement("#play-again-btn");
-    if (!playAgainBtn) {
-        playAgainBtn = document.createElement("button");
-        playAgainBtn.type = "button";
-        playAgainBtn.id = "play-again-btn";
-        playAgainBtn.textContent = "Play Again";
-        playAgainBtn.addEventListener("click", () => {
-            startRound();
-        });
-        getElement("#quiz-feedback").insertAdjacentElement("afterend", playAgainBtn);
-    }
-    playAgainBtn.hidden = false;
-};
-
 const startRound = () => {
     const fullPool = [...baseQuestions, ...loadCustomQuestions()];
     questions = pickRandomQuestions(fullPool, roundLength);
@@ -150,10 +135,8 @@ const startRound = () => {
     getElement("#score-tracker").textContent = "Score: 0";
     getElement("#quiz-feedback").textContent = "";
 
-    const playAgainBtn = getElement("#play-again-btn");
-    if (playAgainBtn) {
-        playAgainBtn.hidden = true;
-    }
+    getElement("#results-section").classList.add("hidden");
+    getElement("#quiz-section").classList.remove("hidden");
 
     displayQuestion();
 };
@@ -242,6 +225,10 @@ document.addEventListener("DOMContentLoaded", () => {
     setupCustomQuestionForm();
     startRound();
 
+    getElement("#play-again-btn").addEventListener("click", () => {
+        startRound();
+    });
+
     const answerForm = getElement("#answer-form");
     const quizFeedback = getElement("#quiz-feedback");
 
@@ -273,8 +260,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (currentIndex < questions.length) {
             displayQuestion();
         } else {
-            quizFeedback.textContent = `Quiz over! Final score: ${score} of ${questions.length}`;
-            ensurePlayAgainButton();
+            getElement("#quiz-section").classList.add("hidden");
+            getElement("#final-score-text").textContent = `You scored ${score} out of ${questions.length}.`;
+            getElement("#results-section").classList.remove("hidden");
         }
     });
 });
